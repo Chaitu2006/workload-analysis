@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Public Service Workload Narrative Assistant{% endblock %}
+{% block page_heading %}Workload Analytics Dashboard{% endblock %}
+{% block page_subheading %}Real-time KPIs, department workload distribution, and interactive charts{% endblock %}
+
+{% block content %}
+<!-- Loading State -->
+<div id="dashboardLoading" class="text-center py-5">
+  <div class="spinner-border text-primary mb-2" role="status"></div>
+  <div class="text-muted">Loading workload metrics from database...</div>
+</div>
+
+<!-- Empty State (Shown when no dataset has been uploaded yet) -->
+<div id="dashboardEmpty" class="empty-state-card d-none">
+  <div class="empty-state-icon"><i class="bi bi-bar-chart"></i></div>
+  <h4 class="fw-bold text-primary-emphasis">No Workload Dataset Loaded Yet</h4>
+  <p class="text-secondary mx-auto mb-4" style="max-width: 520px;">
+    Dashboard statistics are computed directly from your uploaded data—no fake numbers are
+    shown. Upload a CSV/Excel file or load the sample government dataset to populate all charts.
+  </p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a href="{{ url_for('upload_page') }}" class="btn btn-primary px-4">
+      <i class="bi bi-cloud-arrow-up me-2"></i>Upload CSV / Excel
+    </a>
+    <button id="dashLoadSampleBtn" class="btn btn-outline-primary px-4">
+      <i class="bi bi-database-add me-2"></i>Load Sample Dataset
+    </button>
+  </div>
+</div>
+
+<!-- Active Dashboard Content -->
+<div id="dashboardContent" class="d-none">
+  <!-- Action Bar -->
+  <div class="gov-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge text-bg-primary px-3 py-2">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+        <span id="dashDatasetName">--</span>
+      </span>
+      <span id="dashDatasetMeta" class="small text-muted"></span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('narrative_page') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-stars me-1"></i>Generate AI Narrative
+      </a>
+      <a href="/api/reports/active/pdf" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Quick PDF Report
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Total Applications</div>
+            <div id="kpiReceived" class="kpi-value mt-2">0</div>
+            <div class="small text-muted mt-1">Across <span id="kpiDeptCount">0</span> departments</div>
+          </div>
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-inbox-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Completed Applications</div>
+            <div id="kpiCompleted" class="kpi-value mt-2 text-success">0</div>
+            <div class="small text-muted mt-1">Processed &amp; closed</div>
+          </div>
+          <div class="kpi-icon bg-success bg-opacity-10 text-success">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Pending Applications</div>
+            <div id="kpiPending" class="kpi-value mt-2 text-danger">0</div>
+            <div class="small text-muted mt-1">Highest: <span id="kpiHighestPendingDept" class="fw-semibold">--</span></div>
+          </div>
+          <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="kpi-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="w-100 me-2">
+            <div class="kpi-label">Completion Percentage</div>
+            <div id="kpiCompletionRate" class="kpi-value mt-2">0%</div>
+            <div class="progress mt-2" style="height: 7px;">
+              <div id="kpiCompletionBar" class="progress-bar bg-primary" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="kpi-icon bg-info bg-opacity-10 text-primary flex-shrink-0">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="gov-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="fw-bold mb-0">Department-Wise Workload</h5>
+            <small class="text-muted">Received vs. Completed vs. Pending applications</small>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="workloadBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="mb-3">
+          <h5 class="fw-bold mb-0">Pending Backlog Share</h5>
+          <small class="text-muted">Proportion of total pending cases</small>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="pendingDoughnutChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 + Department Table -->
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="gov-card p-4 h-100">
+        <div class="mb-3">
+          <h5 class="fw-bold mb-0">Average Processing Days</h5>
+          <small class="text-muted">Turnaround duration by department</small>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="processingDaysChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="gov-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="fw-bold mb-0">Department Summary Table</h5>
+            <small class="text-muted">Live Pandas metrics &amp; overload status</small>
+          </div>
+          <a href="{{ url_for('analysis_page') }}" class="btn btn-sm btn-outline-primary">
+            Full Analysis <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th class="text-end">Received</th>
+                <th class="text-end">Completed</th>
+                <th class="text-end">Pending</th>
+                <th class="text-end">Comp. %</th>
+                <th class="text-end">Days</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashDeptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

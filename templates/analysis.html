@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Workload Analysis | Public Service Workload Narrative Assistant{% endblock %}
+{% block page_heading %}Department Workload Analysis{% endblock %}
+{% block page_subheading %}Calculate completion rates, identify overloaded departments, and compare performance{% endblock %}
+
+{% block content %}
+<div id="analysisLoading" class="text-center py-5">
+  <div class="spinner-border text-primary mb-2" role="status"></div>
+  <div class="text-muted">Running Pandas &amp; NumPy workload analysis...</div>
+</div>
+
+<div id="analysisEmpty" class="empty-state-card d-none">
+  <div class="empty-state-icon"><i class="bi bi-bar-chart-steps"></i></div>
+  <h4 class="fw-bold text-primary-emphasis">No Dataset Available for Analysis</h4>
+  <p class="text-secondary mx-auto mb-4" style="max-width: 520px;">
+    Upload a department workload file or load the sample dataset to inspect completion rates,
+    backlog pressure scores, and overloaded departments.
+  </p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a href="{{ url_for('upload_page') }}" class="btn btn-primary px-4">
+      <i class="bi bi-cloud-arrow-up me-2"></i>Upload Dataset
+    </a>
+    <button id="analysisLoadSampleBtn" class="btn btn-outline-primary px-4">
+      <i class="bi bi-database-add me-2"></i>Load Sample Dataset
+    </button>
+  </div>
+</div>
+
+<div id="analysisContent" class="d-none">
+  <!-- Key Analytical Highlights -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+      <div class="kpi-card border-danger border-opacity-25">
+        <div class="kpi-label text-danger">Highest Pending Workload</div>
+        <div id="insHighestPendingDept" class="kpi-value mt-2">--</div>
+        <div id="insHighestPendingMeta" class="small text-muted mt-1">--</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="kpi-card">
+        <div class="kpi-label">Lowest Completion Rate</div>
+        <div id="insLowestCompDept" class="kpi-value mt-2">--</div>
+        <div id="insLowestCompMeta" class="small text-muted mt-1">--</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="kpi-card">
+        <div class="kpi-label">Slowest Turnaround</div>
+        <div id="insSlowestDept" class="kpi-value mt-2">--</div>
+        <div id="insSlowestMeta" class="small text-muted mt-1">--</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="kpi-card border-success border-opacity-25">
+        <div class="kpi-label text-success">Top Performer</div>
+        <div id="insBestDept" class="kpi-value mt-2 text-success">--</div>
+        <div id="insBestMeta" class="small text-muted mt-1">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overload Detection Alert -->
+  <div id="overloadAlertCard" class="gov-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h5 class="fw-bold mb-1">
+          <i class="bi bi-activity text-primary me-2"></i>Overload Detection Summary
+        </h5>
+        <p id="overloadSummaryText" class="text-secondary mb-0"></p>
+      </div>
+      <div class="small bg-light border rounded-3 px-3 py-2 text-secondary">
+        <strong>Pressure Formula:</strong> 40% Pending Volume + 35% Processing Days + 25% Pending Rate
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="gov-card p-4 h-100">
+        <h5 class="fw-bold mb-1">Completion Rate Comparison (%)</h5>
+        <small class="text-muted d-block mb-3">Percentage of received applications completed per department</small>
+        <div class="chart-wrapper">
+          <canvas id="completionRateChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="gov-card p-4 h-100">
+        <h5 class="fw-bold mb-1">Workload Pressure Score (0–100)</h5>
+        <small class="text-muted d-block mb-3">Higher score indicates heavier backlog &amp; slower processing</small>
+        <div class="chart-wrapper">
+          <canvas id="pressureScoreChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Departmental Comparison Table -->
+  <div class="gov-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">Detailed Workload Comparison Matrix</h5>
+        <small class="text-muted">Calculated dynamically using Pandas and NumPy</small>
+      </div>
+      <a href="{{ url_for('narrative_page') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-stars me-1"></i>Explain With AI Assistant
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th class="text-end">Received</th>
+            <th class="text-end">Completed</th>
+            <th class="text-end">Pending</th>
+            <th class="text-end">Pending Share</th>
+            <th class="text-end">Completion Rate</th>
+            <th class="text-end">Avg Days</th>
+            <th class="text-end">Pressure Score</th>
+            <th class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody id="analysisTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

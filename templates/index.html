@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Public Service Workload Narrative Assistant{% endblock %}
+{% block page_heading %}Public Service Workload Narrative Assistant{% endblock %}
+{% block page_subheading %}AI-Powered Government Department Analytics &amp; Automated Narrative Reporting{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-banner mb-4 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="hero-badge">
+        <i class="bi bi-shield-check"></i>
+        <span>Government Operations Intelligence Platform</span>
+      </div>
+      <h2 class="display-6 fw-bold mb-3">
+        Public Service Workload Narrative Assistant
+      </h2>
+      <p class="lead text-white-50 mb-4" style="max-width: 680px;">
+        Transform raw public service application logs into clear executive dashboards,
+        statistical bottleneck detection, and verified AI-generated narrative reports
+        ready for administrative decision-making.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('upload_page') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+          <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+        </a>
+        <a href="{{ url_for('dashboard_page') }}" class="btn btn-outline-light btn-lg px-4">
+          <i class="bi bi-speedometer2 me-2"></i>View Dashboard
+        </a>
+        <button id="homeLoadSampleBtn" class="btn btn-primary border border-light border-opacity-50 btn-lg px-4">
+          <i class="bi bi-lightning-charge me-2"></i>Try Sample Dataset
+        </button>
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4">
+        <div class="small text-uppercase fw-semibold text-info mb-2">Pipeline Snapshot</div>
+        <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-file-earmark-spreadsheet text-info fs-5"></i>
+            <span>CSV &amp; Excel ingestion with strict Pandas schema validation</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-cpu text-info fs-5"></i>
+            <span>NumPy workload pressure scoring &amp; overload detection</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-stars text-info fs-5"></i>
+            <span>Verified narrative synthesis (Local NLG, Hugging Face, or LLM API)</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-file-pdf text-info fs-5"></i>
+            <span>One-click PDF export &amp; SQLite report history</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About the Project -->
+<section class="gov-card p-4 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-md-8">
+      <span class="badge text-bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2">
+        About the Project
+      </span>
+      <h3 class="h4 fw-bold text-primary-emphasis mb-3">
+        Bridging Raw Administrative Data and Actionable Insights
+      </h3>
+      <p class="text-secondary mb-2">
+        Public service departments track thousands of citizen applications across Health,
+        Revenue, Education, Transport, and Municipal offices. However, raw spreadsheets alone
+        make it difficult for administrators to quickly spot pending backlogs, identify
+        overloaded departments, or communicate performance trends in briefing documents.
+      </p>
+      <p class="text-secondary mb-0">
+        This application solves that gap by validating departmental datasets with
+        <strong>Pandas</strong> and <strong>NumPy</strong>, visualizing trends via
+        <strong>Chart.js</strong>, generating verified human-readable narratives through
+        <strong>AI</strong>, and archiving downloadable <strong>PDF</strong> reports in
+        <strong>SQLite</strong>.
+      </p>
+    </div>
+    <div class="col-md-4">
+      <div class="bg-light border rounded-4 p-3">
+        <h6 class="fw-bold text-primary-emphasis mb-3">Core Technology Stack</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge text-bg-white border text-dark py-2 px-3">HTML5 / CSS3 / JS</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">Bootstrap 5</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">Python &amp; Flask</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">Pandas &amp; NumPy</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">Chart.js</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">Hugging Face / LLM</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">SQLite</span>
+          <span class="badge text-bg-white border text-dark py-2 px-3">ReportLab PDF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Features -->
+<section class="mb-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="h4 fw-bold text-primary-emphasis mb-0">Main Features</h3>
+    <span class="text-muted small">6 integrated modules</span>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="feature-icon-box"><i class="bi bi-cloud-upload"></i></div>
+        <h5 class="fw-bold">CSV &amp; Excel Validation</h5>
+        <p class="text-secondary small mb-0">
+          Upload departmental spreadsheets with instant schema checks, numeric validation,
+          row-level error messages, and live dataset preview.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="feature-icon-box"><i class="bi bi-pie-chart"></i></div>
+        <h5 class="fw-bold">Interactive Dashboard</h5>
+        <p class="text-secondary small mb-0">
+          Monitor total received, completed, pending applications, and completion percentages
+          using responsive KPI cards and Chart.js visualizations.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="feature-icon-box"><i class="bi bi-exclamation-octagon"></i></div>
+        <h5 class="fw-bold">Overload Detection</h5>
+        <p class="text-secondary small mb-0">
+          Automatically calculate completion rates, pending shares, and composite workload
+          pressure scores to flag overloaded departments.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="feature-icon-box"><i class="bi bi-chat-square-text"></i></div>
+        <h5 class="fw-bold">AI Narrative Assistant</h5>
+        <p class="text-secondary small mb-0">
+          Generate accurate, human-readable executive summaries, problem highlights, and
+          recommendations grounded strictly in verified Pandas statistics.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="feature-icon-box"><i class="bi bi-file-earmark-arrow-down"></i></div>
+        <h5 class="fw-bold">PDF Report Export</h5>
+        <p class="text-secondary small mb-0">
+          Compile summary KPIs, department tables, embedded bar charts, and AI narratives into
+          clean, printable PDF documents.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="gov-card p-4 h-100">
+        <div class="feature-icon-box"><i class="bi bi-database-check"></i></div>
+        <h5 class="fw-bold">SQLite History Tracking</h5>
+        <p class="text-secondary small mb-0">
+          Persist uploaded datasets and generated narrative reports in SQLite so teams can
+          revisit, compare, or re-download past reports anytime.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="gov-card p-4">
+  <h3 class="h4 fw-bold text-primary-emphasis mb-4">How It Works</h3>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="step-number">1</div>
+      <h6 class="fw-bold">Upload Workload Data</h6>
+      <p class="text-secondary small mb-0">
+        Upload a CSV or Excel file containing Department, Received, Completed, Pending, and
+        Processing_Days—or load the included sample dataset.
+      </p>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="step-number">2</div>
+      <h6 class="fw-bold">Compute Verified Metrics</h6>
+      <p class="text-secondary small mb-0">
+        Pandas and NumPy validate every row and calculate completion rates, pending shares,
+        processing times, and overload status.
+      </p>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="step-number">3</div>
+      <h6 class="fw-bold">Generate AI Narrative</h6>
+      <p class="text-secondary small mb-0">
+        Select your preferred tone and AI engine to synthesize clear executive summaries and
+        actionable recommendations.
+      </p>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="step-number">4</div>
+      <h6 class="fw-bold">Export &amp; Archive PDF</h6>
+      <p class="text-secondary small mb-0">
+        Review the complete analysis report, download a formatted PDF copy, and access saved
+        reports from SQLite history.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("homeLoadSampleBtn");
+    if (btn) {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading...';
+        await loadSampleDatasetQuick(() => {
+          window.location.href = "{{ url_for('dashboard_page') }}";
+        });
+        btn.disabled = false;
+      });
+    }
+  });
+</script>
+{% endblock %}

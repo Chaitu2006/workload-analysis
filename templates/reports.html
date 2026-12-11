@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Report Generation | Public Service Workload Narrative Assistant{% endblock %}
+{% block page_heading %}Report Generation &amp; PDF Archive{% endblock %}
+{% block page_subheading %}Compile detailed workload summaries, download official PDF reports, and review SQLite history{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Top Generator & Active Summary Preview -->
+  <div class="col-lg-5">
+    <div class="gov-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">
+        <i class="bi bi-file-earmark-plus text-primary me-2"></i>Create New Workload Report
+      </h5>
+      <div id="reportNoDatasetNotice" class="alert alert-warning small d-none">
+        No active dataset found. Please upload a CSV/Excel file or load the sample dataset first.
+        <div class="mt-2">
+          <button id="reportsLoadSampleBtn" class="btn btn-sm btn-primary">
+            Load Sample Dataset
+          </button>
+        </div>
+      </div>
+
+      <form id="createReportForm">
+        <div class="mb-3">
+          <label for="newReportTitle" class="form-label small fw-semibold">Report Title</label>
+          <input
+            type="text"
+            id="newReportTitle"
+            class="form-control"
+            placeholder="Public Service Workload Analysis Report"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="newReportTone" class="form-label small fw-semibold">Narrative Detail Level</label>
+          <select id="newReportTone" class="form-select">
+            <option value="executive">Executive Summary</option>
+            <option value="detailed" selected>Detailed Department Audit</option>
+            <option value="action_plan">Action Plan &amp; Backlog Triage</option>
+          </select>
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" id="createReportBtn" class="btn btn-primary fw-semibold">
+            <i class="bi bi-journal-check me-2"></i>Generate &amp; Save Report
+          </button>
+          <a id="directActivePdfBtn" href="/api/reports/active/pdf" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Download Instant PDF (Active Dataset)
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Report History List -->
+    <div class="gov-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+          <i class="bi bi-archive text-primary me-2"></i>SQLite Report History
+        </h5>
+        <span id="reportCountBadge" class="badge text-bg-light border">0 reports</span>
+      </div>
+      <div id="reportHistoryEmpty" class="text-muted small text-center py-4">
+        No saved reports yet. Generate a narrative or click "Generate &amp; Save Report".
+      </div>
+      <div id="reportHistoryList" class="d-flex flex-column gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Right Column: Detailed Report Preview -->
+  <div class="col-lg-7">
+    <div class="gov-card p-4 h-100">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+        <div>
+          <h5 id="previewReportTitle" class="fw-bold mb-0">Report Analysis Preview</h5>
+          <small id="previewReportMeta" class="text-muted">
+            Select a saved report or generate a new one to preview details
+          </small>
+        </div>
+        <a id="previewDownloadPdfBtn" href="#" class="btn btn-primary btn-sm disabled">
+          <i class="bi bi-download me-1"></i>Download PDF
+        </a>
+      </div>
+
+      <div id="reportPreviewEmpty" class="text-center py-5 text-muted">
+        <i class="bi bi-file-text fs-1 d-block mb-2 text-primary opacity-50"></i>
+        Select any report from the history list or generate a new report to view the full summary.
+      </div>
+
+      <div id="reportPreviewBody" class="d-none">
+        <!-- Mini KPI Strip -->
+        <div id="previewKpiStrip" class="row g-2 mb-4 text-center"></div>
+
+        <!-- Narrative -->
+        <h6 class="fw-bold text-primary-emphasis mb-2">Executive Narrative Summary</h6>
+        <div id="previewNarrativeBox" class="narrative-quote-box mb-4 small"></div>
+
+        <!-- Department Table -->
+        <h6 class="fw-bold text-primary-emphasis mb-2">Department Metrics Summary</h6>
+        <div class="table-responsive mb-4">
+          <table class="table table-sm table-bordered align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th class="text-end">Received</th>
+                <th class="text-end">Completed</th>
+                <th class="text-end">Pending</th>
+                <th class="text-end">Comp. %</th>
+                <th class="text-end">Days</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="previewDeptTable"></tbody>
+          </table>
+        </div>
+
+        <!-- Recommendations -->
+        <h6 class="fw-bold text-success mb-2">Key Recommendations</h6>
+        <ul id="previewRecsList" class="small text-secondary ps-3 mb-0 d-flex flex-column gap-1"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}
